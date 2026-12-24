@@ -126,7 +126,7 @@ pub fn contents(
                 ""
             };
             format!(
-                r#"<div class="apksim-row"><div class="apksim-row-text"><span class="apksim-row-label">apksim serve</span></div><button type="button" data-action="copy-apksim-url">Copy URL</button><button type="button" data-action="open-apksim-browser"{disabled}>Open in browser</button></div>"#
+                r#"<div class="apksim-row"><div class="apksim-row-text"><span class="apksim-row-label">apksim serve</span></div><button type="button" data-action="copy-apksim-url">Copy URL</button><button type="button" data-action="open-apksim-browser"{disabled}>Open in browser</button><button type="button" data-action="stop-apksim-serve">Stop serve</button></div>"#
             )
         } else {
             String::new()

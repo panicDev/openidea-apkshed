@@ -228,6 +228,24 @@ impl Panel {
         self.status = Some("Copied the apksim URL".into());
         Ok(())
     }
+
+    fn stop_apksim_serve(&mut self, project: &Project) -> Result<(), Error> {
+        let output = project.run_process(
+            "docker",
+            &["rm".into(), "-f".into(), "openidea-apksim-serve".into()],
+            None,
+        )?;
+        if output.status != Some(0) && !output.stderr.contains("No such container") {
+            let detail = if output.stderr.trim().is_empty() {
+                output.stdout.trim()
+            } else {
+                output.stderr.trim()
+            };
+            return Err(format!("Could not stop apksim serve\n{detail}").into());
+        }
+        self.status = Some("Stopped apksim serve".into());
+        Ok(())
+    }
 }
 
 fn serve_token(project: &Project) -> Result<String, Error> {
@@ -589,6 +607,7 @@ impl Views for AndroidTools {
             },
             "open-apksim-browser" => panel.open_apksim_browser(&project),
             "copy-apksim-url" => panel.copy_apksim_url(&project),
+            "stop-apksim-serve" => panel.stop_apksim_serve(&project),
             "pick-apk" => panel.pick_apk(&project, &root),
             _ => match message.split_once('\n') {
                 Some(("inspect-layout", request)) => {
@@ -1009,6 +1028,7 @@ mod tests {
         assert!(html.contains("data-action=\"pick-apk\""));
         assert!(html.contains("data-action=\"open-apksim-browser\""));
         assert!(html.contains("data-action=\"copy-apksim-url\""));
+        assert!(html.contains("data-action=\"stop-apksim-serve\""));
         assert!(html.contains("/tmp/apks/app-debug.apk"));
         assert!(!html.contains("Layout capture is not available"));
         assert!(html.contains("data-action=\"inspect-layout\""));
@@ -1262,6 +1282,37 @@ mod tests {
             mock.clipboard().as_deref(),
             Some("http://127.0.0.1:8080/?token=abc123")
         );
+    }
+
+    #[test]
+    fn stops_the_apksim_serve_container() {
+        use openidea_plugin::{ProcessOutput, mock::MockHost};
+        use std::cell::RefCell;
+        use std::rc::Rc;
+
+        let mock = MockHost::install().with_capabilities(&[
+            "project.read",
+            "project.write",
+            "process:docker",
+        ]);
+        mock.set_project_root(Some("/project"));
+        mock.add_file("settings.gradle", "");
+        let docker = Rc::new(RefCell::new(Vec::new()));
+        let seen = Rc::clone(&docker);
+        mock.on_process("docker", move |args, _| {
+            seen.borrow_mut().push(args.join(" "));
+            Ok(ProcessOutput {
+                status: Some(0),
+                stdout: "openidea-apksim-serve\n".into(),
+                stderr: String::new(),
+            })
+        });
+        let ctx = mock.invocation();
+        let mut plugin = AndroidTools::default();
+        plugin
+            .handle(VIEW, ViewEvent::Message("stop-apksim-serve".into()), &ctx)
+            .unwrap();
+        assert_eq!(docker.borrow().as_slice(), ["rm -f openidea-apksim-serve"]);
     }
 
     #[test]
