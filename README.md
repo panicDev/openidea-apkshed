@@ -43,7 +43,7 @@ The first run starts apksim with the APK and waits for its adb device. With the 
 
 Click **Stop apksim** to close the instance. Docker mode runs `docker stop openidea-apksim` and disconnects the adb device.
 
-With the Docker engine, **Open in browser** in the APK row starts `apksim serve` on `127.0.0.1:8080` (container `openidea-apksim-serve`) with the folder of the selected APK mounted as `/apps` and a token from `/tmp/openidea-apksim-serve.token` (`--token /token`), then opens `http://127.0.0.1:8080/?token=…` in the browser.
+With the Docker engine, **Open in browser** in the apksim serve row starts `apksim serve` on `127.0.0.1:8080` (container `openidea-apksim-serve`) with the folder of the selected APK mounted as `/apps` and a token from `/tmp/openidea-apksim-serve.token` (`--token /token`), then opens `http://127.0.0.1:8080/?token=…` in the browser. **Copy URL** copies the same URL to the clipboard so it can be opened manually.
 
 Notes:
 

@@ -126,14 +126,14 @@ pub fn contents(
                 ""
             };
             format!(
-                r#"<button type="button" data-action="open-apksim-browser"{disabled}>Open in browser</button>"#
+                r#"<div class="apksim-row"><div class="apksim-row-text"><span class="apksim-row-label">apksim serve</span></div><button type="button" data-action="copy-apksim-url">Copy URL</button><button type="button" data-action="open-apksim-browser"{disabled}>Open in browser</button></div>"#
             )
         } else {
             String::new()
         };
         write!(
             apksim_controls,
-            r#"<div class="apksim-row"><div class="apksim-row-text"><span class="apksim-row-label">APK</span>{value}</div>{browser}<button type="button" data-action="pick-apk">Choose APK…</button></div>"#
+            r#"<div class="apksim-row"><div class="apksim-row-text"><span class="apksim-row-label">APK</span>{value}</div><button type="button" data-action="pick-apk">Choose APK…</button></div>{browser}"#
         )
         .expect("write to String");
     }

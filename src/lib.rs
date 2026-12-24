@@ -175,26 +175,7 @@ impl Panel {
             .filter(|path| !path.as_os_str().is_empty())
             .map(|path| path.to_string_lossy().into_owned())
             .unwrap_or(root);
-        let token = {
-            let output = project.run_process(
-                "sh",
-                &[
-                    "-c".into(),
-                    r#"f=/tmp/openidea-apksim-serve.token
-if [ ! -s "$f" ]; then
-  (head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n' > "$f") || exit 1
-  chmod 600 "$f"
-fi
-cat "$f""#
-                        .into(),
-                ],
-                None,
-            )?;
-            if output.status != Some(0) {
-                return Err("Could not create the apksim browser token".into());
-            }
-            output.stdout.trim().to_owned()
-        };
+        let token = serve_token(project)?;
         let _ = project.run_process(
             "docker",
             &["rm".into(), "-f".into(), "openidea-apksim-serve".into()],
@@ -240,6 +221,34 @@ cat "$f""#
         self.status = Some("Opened apksim in the browser".into());
         Ok(())
     }
+
+    fn copy_apksim_url(&mut self, project: &Project) -> Result<(), Error> {
+        let token = serve_token(project)?;
+        host::copy_to_clipboard(&format!("http://127.0.0.1:8080/?token={token}"))?;
+        self.status = Some("Copied the apksim URL".into());
+        Ok(())
+    }
+}
+
+fn serve_token(project: &Project) -> Result<String, Error> {
+    let output = project.run_process(
+        "sh",
+        &[
+            "-c".into(),
+            r#"f=/tmp/openidea-apksim-serve.token
+if [ ! -s "$f" ]; then
+  (head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n' > "$f") || exit 1
+  chmod 600 "$f"
+fi
+cat "$f""#
+                .into(),
+        ],
+        None,
+    )?;
+    if output.status != Some(0) {
+        return Err("Could not create the apksim browser token".into());
+    }
+    Ok(output.stdout.trim().to_owned())
 }
 
 struct Settings {
@@ -579,6 +588,7 @@ impl Views for AndroidTools {
                 Err(error) => Err(error),
             },
             "open-apksim-browser" => panel.open_apksim_browser(&project),
+            "copy-apksim-url" => panel.copy_apksim_url(&project),
             "pick-apk" => panel.pick_apk(&project, &root),
             _ => match message.split_once('\n') {
                 Some(("inspect-layout", request)) => {
@@ -998,6 +1008,7 @@ mod tests {
         assert!(html.contains("data-action=\"stop-apksim\""));
         assert!(html.contains("data-action=\"pick-apk\""));
         assert!(html.contains("data-action=\"open-apksim-browser\""));
+        assert!(html.contains("data-action=\"copy-apksim-url\""));
         assert!(html.contains("/tmp/apks/app-debug.apk"));
         assert!(!html.contains("Layout capture is not available"));
         assert!(html.contains("data-action=\"inspect-layout\""));
@@ -1221,6 +1232,36 @@ mod tests {
             "{run}"
         );
         assert_eq!(mock.opened_urls(), ["http://127.0.0.1:8080/?token=abc123"]);
+    }
+
+    #[test]
+    fn copies_apksim_browser_url() {
+        use openidea_plugin::{ProcessOutput, mock::MockHost};
+
+        let mock = MockHost::install().with_capabilities(&[
+            "project.read",
+            "project.write",
+            "process:sh",
+            "clipboard",
+        ]);
+        mock.set_project_root(Some("/project"));
+        mock.add_file("settings.gradle", "");
+        mock.on_process("sh", |_, _| {
+            Ok(ProcessOutput {
+                status: Some(0),
+                stdout: "abc123\n".into(),
+                stderr: String::new(),
+            })
+        });
+        let ctx = mock.invocation();
+        let mut plugin = AndroidTools::default();
+        plugin
+            .handle(VIEW, ViewEvent::Message("copy-apksim-url".into()), &ctx)
+            .unwrap();
+        assert_eq!(
+            mock.clipboard().as_deref(),
+            Some("http://127.0.0.1:8080/?token=abc123")
+        );
     }
 
     #[test]
