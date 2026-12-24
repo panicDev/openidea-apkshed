@@ -1,0 +1,5 @@
+[build]
+rustflags = [
+  "--remap-path-prefix", "/home/ubed=/build",
+  "--remap-path-prefix", "/home/runner=/build",
+]

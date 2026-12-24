@@ -1,0 +1,7 @@
+/target/
+/dist/
+/*.oiplugin
+/*.key
+/.DS_Store
+/DEVELOPMENT_PLAN.md
+/openidea-v0.1.51-gradle.patch

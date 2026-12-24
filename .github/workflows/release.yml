@@ -1,0 +1,84 @@
+name: Release plugin
+
+# Builds, signs, and publishes the .oiplugin package and the marketplace
+# index.json on a v* tag. Requires the UBED_PLUGIN_KEY repository secret for
+# publisher id `ubed` (plugin id `ubed.apkshed`): it must hold the exact
+# contents of the local publisher key `ubed.key`, so the public key the
+# marketplace index publishes for `ubed` matches local builds:
+#   gh secret set UBED_PLUGIN_KEY --repo panicDev/openidea-apkshed < ubed.key
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Rust and the pinned OpenIDEA plugin CLI
+        run: |
+          toolchain=$(sed -n 's/^channel = "\([^"]*\)"$/\1/p' rust-toolchain.toml)
+          test -n "$toolchain"
+          rustup toolchain install "$toolchain" --profile minimal
+          rustup target add wasm32-wasip2 --toolchain "$toolchain"
+          rustup default "$toolchain"
+          tool_dir="$RUNNER_TEMP/openidea-tools"
+          mkdir -p "$tool_dir"
+          cd "$tool_dir"
+          curl --fail --silent --show-error --location --retry 3 -o openidea-plugin.gz \
+            https://github.com/l0ng-ai/openidea/releases/download/v0.1.51/openidea-plugin-linux-x86_64.gz
+          echo '3f8854530c071c72cf1db77475c6907a6f3ceb5b1746832951854ab871f9c76a  openidea-plugin.gz' | sha256sum --check
+          gunzip openidea-plugin.gz
+          chmod +x openidea-plugin
+          echo "$tool_dir" >> "$GITHUB_PATH"
+
+      - name: Test
+        run: cargo test --locked
+
+      - name: Build plugin
+        run: openidea-plugin build
+
+      - name: Package, sign, and index
+        id: package
+        env:
+          PLUGIN_KEY: ${{ secrets.UBED_PLUGIN_KEY }}
+        run: |
+          if [ -z "$PLUGIN_KEY" ]; then
+            echo "::error::UBED_PLUGIN_KEY secret is missing; add the contents of ubed.key to sign the package."
+            exit 1
+          fi
+          umask 077
+          key="$RUNNER_TEMP/ubed.key"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$PLUGIN_KEY" > "$key"
+          version=$(sed -n 's/^version = "\([^"]*\)"$/\1/p' plugin.toml)
+          test -n "$version"
+          package="ubed.apkshed-$version.oiplugin"
+          openidea-plugin pack --key "$key" --publisher ubed --out "$package"
+          openidea-plugin check "$package"
+          mkdir -p market
+          cp "$package" market/
+          openidea-plugin index market/ --publisher ubed --name "Ubed" --key "$key" \
+            --download-base "https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}" \
+            --out market/index.json
+          echo "package=$package" >> "$GITHUB_OUTPUT"
+
+      - name: Create or update release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE: ${{ steps.package.outputs.package }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$PACKAGE" market/index.json \
+              --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$PACKAGE" market/index.json \
+              --repo "$GITHUB_REPOSITORY" --title "apkshed $GITHUB_REF_NAME" --generate-notes
+          fi

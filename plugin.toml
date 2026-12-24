@@ -1,0 +1,39 @@
+id = "ubed.apkshed"
+name = "apkshed"
+version = "0.1.3"
+description = "Android Tools for OpenIDEA. Run Android apps on devices, emulators, and apksim, manage virtual devices, inspect layouts, and run ADB commands."
+authors = ["ubed"]
+homepage = "https://github.com/panicDev/openidea-apkshed"
+license = "Apache-2.0"
+categories = ["tools"]
+icon = "web/android.svg"
+engines.openidea = "^1.13"
+wasm = "dist/plugin.wasm"
+activation = ["on-command:select-device", "on-view:android", "on-view:layout-inspector"]
+
+[capabilities]
+required = ["project.read", "project.write", "process:adb", "process:sh", "clipboard"]
+optional = ["process:docker", "ipc:/tmp/openidea-android-layout-*"]
+
+[[contributes.commands]]
+id = "select-device"
+title = "Select Android Device"
+category = "Android"
+icon = "web/android.svg"
+
+[[contributes.views]]
+id = "android"
+title = "Android Tools"
+icon = "web/android.svg"
+location = "right"
+header = "none"
+web = "web/panel.html"
+
+[[contributes.customEditors]]
+id = "layout-inspector"
+title = "Android Layout Inspector"
+patterns = ["*.oialayout"]
+priority = "default"
+
+[[contributes.runConfigurations]]
+files = ["settings.gradle", "settings.gradle.kts", "build.gradle", "build.gradle.kts"]
