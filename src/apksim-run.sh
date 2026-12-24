@@ -22,13 +22,11 @@ if [ -z "$apk" ]; then
     IFS= read -r apk < "$tmp_dir/apk-path" || :
 fi
 [ -f "$apk" ] || fail 'No APK at the selected path.'
-
 install_apk() {
     "$a" -s "$1" install -r "$apk" || fail 'Could not install the build.'
     printf 'Installed the build into apksim (%s).\n' "$1"
     exit 0
 }
-
 if [ -n "$apksim" ]; then
     apksim_serial() {
         for s in $("$a" devices 2>/dev/null | awk 'NR>1 && $2=="device" {print $1}'); do
@@ -52,7 +50,6 @@ if [ -n "$apksim" ]; then
     done
     fail "apksim did not connect to adb within 180 s. Log: $log"
 fi
-
 d=$(command -v docker || :)
 [ -n "$d" ] || fail 'Install apksim (https://apksim.dev) or Docker.'
 "$d" info >/dev/null 2>&1 || fail 'Docker daemon is not reachable.'
@@ -64,8 +61,8 @@ started=0
 if [ -z "$p" ]; then
 "$d" rm -f "$c" >/dev/null 2>&1||:
 "$d" run -d --rm --init --name "$c" -p 127.0.0.1::5600 \
-    -v "$(dirname "$apk"):/work" "$image" --control-bind 0.0.0.0 --adb 5600 \
-    "/work/$(basename "$apk")" >/dev/null || fail 'Could not start the apksim Docker image.'
+    -v "$(dirname "$apk"):/work" "$image" --control-bind 0.0.0.0 --control 7400 --adb 5600 \
+    "/work/$(basename "$apk")" >/dev/null || fail 'Could not start apksim Docker.'
 started=1
 attempt=0
 while [ "$attempt" -lt 60 ] && [ -z "$p" ]; do

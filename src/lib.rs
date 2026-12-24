@@ -6,6 +6,7 @@ use std::collections::BTreeMap;
 
 mod adb;
 mod apksim;
+mod control;
 mod emulator;
 mod gradle;
 mod history;
@@ -246,6 +247,177 @@ impl Panel {
         self.status = Some("Stopped apksim serve".into());
         Ok(())
     }
+
+    fn run_apksim_control(&mut self, project: &Project, command: &str) -> Result<(), Error> {
+        let command = command.trim();
+        if command.is_empty() {
+            return Err("Nothing to send to apksim".into());
+        }
+        let reply = control::send(project, command)?;
+        self.status = Some(if reply.is_empty() {
+            command.to_owned()
+        } else {
+            reply
+        });
+        Ok(())
+    }
+
+    fn clear_apksim_data(&mut self, project: &Project) -> Result<(), Error> {
+        let serial = self.apksim.running.clone().ok_or("Start apksim first")?;
+        let name = control::exec_sh(
+            project,
+            "basename \"$(find /opt/apksim/work/tmp -maxdepth 4 -type d -name '*-dataDir' | head -1)\"",
+            &[],
+        )?;
+        let package = name
+            .trim()
+            .strip_suffix("-dataDir")
+            .filter(|package| {
+                !package.is_empty()
+                    && package
+                        .chars()
+                        .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_'))
+            })
+            .ok_or("Could not find the running app's data")?
+            .to_owned();
+        let output = project.run_process(
+            "adb",
+            &[
+                "-s".into(),
+                serial,
+                "shell".into(),
+                "pm".into(),
+                "clear".into(),
+                package.clone(),
+            ],
+            None,
+        )?;
+        if output.status != Some(0) || !output.stdout.contains("Success") {
+            let detail = if output.stdout.trim().is_empty() {
+                output.stderr.trim()
+            } else {
+                output.stdout.trim()
+            };
+            return Err(format!("Could not clear {package} data\n{detail}").into());
+        }
+        self.status = Some(format!("Cleared {package} data"));
+        Ok(())
+    }
+
+    fn apksim_snapshot(
+        &mut self,
+        project: &Project,
+        action: &str,
+        name: &str,
+    ) -> Result<(), Error> {
+        let name = name.trim();
+        if name.is_empty()
+            || name.len() > 64
+            || !name
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.' | ' '))
+        {
+            return Err("Use a snapshot name of letters, digits, space, - _ or .".into());
+        }
+        let find = "dir=$(find /opt/apksim/work/tmp -maxdepth 4 -type d -name '*-dataDir' | head -1); [ -n \"$dir\" ] || exit 1; ";
+        let script = if action == "save" {
+            format!(
+                "{find}mkdir -p /work/.apkshed-snapshots && tar -czf \"/work/.apkshed-snapshots/$1.tgz\" -C \"$dir\" ."
+            )
+        } else {
+            format!("{find}tar -xzf \"/work/.apkshed-snapshots/$1.tgz\" -C \"$dir\"")
+        };
+        control::exec_sh(project, &script, &[name])?;
+        if action == "restore" {
+            let _ = control::send(project, "restart");
+        }
+        self.status = Some(format!(
+            "{} snapshot {name}",
+            if action == "save" {
+                "Saved"
+            } else {
+                "Restored"
+            }
+        ));
+        Ok(())
+    }
+
+    fn apksim_location(&mut self, project: &Project, value: &str) -> Result<(), Error> {
+        let cleaned = value.replace(',', " ");
+        let mut parts = cleaned.split_whitespace();
+        let lat: f64 = parts
+            .next()
+            .ok_or("Enter a latitude and longitude")?
+            .parse()
+            .map_err(|_| "Enter a latitude and longitude")?;
+        let lon: f64 = parts
+            .next()
+            .ok_or("Enter a latitude and longitude")?
+            .parse()
+            .map_err(|_| "Enter a latitude and longitude")?;
+        if !(-90.0..=90.0).contains(&lat) || !(-180.0..=180.0).contains(&lon) {
+            return Err("Latitude must be -90..90 and longitude -180..180".into());
+        }
+        let reply = control::send(project, &format!("location {lat} {lon}"))?;
+        self.status = Some(if reply.is_empty() {
+            format!("Location {lat}, {lon}")
+        } else {
+            reply
+        });
+        Ok(())
+    }
+
+    fn apksim_route(&mut self, project: &Project, path: &str) -> Result<(), Error> {
+        let path = path.trim();
+        if path.is_empty() {
+            return Err("Enter the path to a GPX file".into());
+        }
+        let folder = apk_folder(project)?;
+        let dest = format!("{folder}/.apkshed-route.gpx");
+        let output = project.run_process(
+            "sh",
+            &[
+                "-c".into(),
+                "cp \"$1\" \"$2\"".into(),
+                "sh".into(),
+                path.to_owned(),
+                dest,
+            ],
+            None,
+        )?;
+        if output.status != Some(0) {
+            return Err("Could not read the GPX file".into());
+        }
+        let reply = control::send(project, "location gpx /work/.apkshed-route.gpx")?;
+        self.status = Some(if reply.is_empty() {
+            "Location route started".to_owned()
+        } else {
+            reply
+        });
+        Ok(())
+    }
+
+    fn apksim_screenshot(&mut self, project: &Project) -> Result<(), Error> {
+        let folder = apk_folder(project)?;
+        control::send(project, "shot /work/.apkshed-screenshot.png")?;
+        let path = format!("{folder}/.apkshed-screenshot.png");
+        host::open_editor(&path, None)?;
+        self.status = Some("Saved the screenshot".into());
+        Ok(())
+    }
+}
+
+fn apk_folder(project: &Project) -> Result<String, Error> {
+    let settings = Settings::read(project);
+    if settings.apk.is_empty() {
+        return Err("Choose an APK first".into());
+    }
+    let root = project.root()?;
+    Ok(std::path::Path::new(&settings.apk)
+        .parent()
+        .filter(|path| !path.as_os_str().is_empty())
+        .map(|path| path.to_string_lossy().into_owned())
+        .unwrap_or(root))
 }
 
 fn serve_token(project: &Project) -> Result<String, Error> {
@@ -608,8 +780,19 @@ impl Views for AndroidTools {
             "open-apksim-browser" => panel.open_apksim_browser(&project),
             "copy-apksim-url" => panel.copy_apksim_url(&project),
             "stop-apksim-serve" => panel.stop_apksim_serve(&project),
+            "apksim-clear-data" => panel.clear_apksim_data(&project),
+            "apksim-screenshot" => panel.apksim_screenshot(&project),
             "pick-apk" => panel.pick_apk(&project, &root),
             _ => match message.split_once('\n') {
+                Some(("apksim-control", command)) => panel.run_apksim_control(&project, command),
+                Some(("apksim-location", coords)) => panel.apksim_location(&project, coords),
+                Some(("apksim-route", path)) => panel.apksim_route(&project, path),
+                Some(("apksim-snapshot-save", name)) => {
+                    panel.apksim_snapshot(&project, "save", name)
+                }
+                Some(("apksim-snapshot-restore", name)) => {
+                    panel.apksim_snapshot(&project, "restore", name)
+                }
                 Some(("inspect-layout", request)) => {
                     let Some((id, _)) = view_request(request) else {
                         return Ok(());
@@ -1029,6 +1212,7 @@ mod tests {
         assert!(html.contains("data-action=\"open-apksim-browser\""));
         assert!(html.contains("data-action=\"copy-apksim-url\""));
         assert!(html.contains("data-action=\"stop-apksim-serve\""));
+        assert!(html.contains("data-action=\"apksim-control\""));
         assert!(html.contains("/tmp/apks/app-debug.apk"));
         assert!(!html.contains("Layout capture is not available"));
         assert!(html.contains("data-action=\"inspect-layout\""));
@@ -1313,6 +1497,44 @@ mod tests {
             .handle(VIEW, ViewEvent::Message("stop-apksim-serve".into()), &ctx)
             .unwrap();
         assert_eq!(docker.borrow().as_slice(), ["rm -f openidea-apksim-serve"]);
+    }
+
+    #[test]
+    fn sends_apksim_control_commands() {
+        use openidea_plugin::{ProcessOutput, mock::MockHost};
+        use std::cell::RefCell;
+        use std::rc::Rc;
+
+        let mock = MockHost::install().with_capabilities(&[
+            "project.read",
+            "project.write",
+            "process:docker",
+        ]);
+        mock.set_project_root(Some("/project"));
+        mock.add_file("settings.gradle", "");
+        let docker = Rc::new(RefCell::new(Vec::new()));
+        let seen = Rc::clone(&docker);
+        mock.on_process("docker", move |args, _| {
+            seen.borrow_mut().push(args.join(" "));
+            Ok(ProcessOutput {
+                status: Some(0),
+                stdout: "ok\n".into(),
+                stderr: String::new(),
+            })
+        });
+        let ctx = mock.invocation();
+        let mut plugin = AndroidTools::default();
+        plugin
+            .handle(
+                VIEW,
+                ViewEvent::Message("apksim-control\nrotate left".into()),
+                &ctx,
+            )
+            .unwrap();
+        let calls = docker.borrow();
+        let call = &calls[0];
+        assert!(call.contains("exec openidea-apksim python3 -c"), "{call}");
+        assert!(call.ends_with(" 7400 rotate left"), "{call}");
     }
 
     #[test]

@@ -372,7 +372,13 @@ panel.addEventListener("click", event => {
   }
   const button = event.target.closest("button[data-action]");
   if (!button || button.disabled) return;
-  const { action, value } = button.dataset;
+  const { action } = button.dataset;
+  const value = button.dataset.inputs
+    ? button.dataset.inputs
+        .split(",")
+        .map((id) => document.getElementById(id)?.value.trim() || "")
+        .join(" ")
+    : button.dataset.value;
   if (settings.contains(button)) {
     settings.open = false;
     settings.querySelector("summary").focus();

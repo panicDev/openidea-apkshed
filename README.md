@@ -45,6 +45,20 @@ Click **Stop apksim** to close the instance. Docker mode runs `docker stop openi
 
 With the Docker engine, **Open in browser** in the apksim serve row starts `apksim serve` on `127.0.0.1:8080` (container `openidea-apksim-serve`) with the folder of the selected APK mounted as `/apps` and a token from `/tmp/openidea-apksim-serve.token` (`--token /token`), then opens `http://127.0.0.1:8080/?token=…` in the browser. **Copy URL** copies the same URL to the clipboard so it can be opened manually. **Stop serve** removes the `openidea-apksim-serve` container.
 
+## apksim Controls
+
+With the Docker engine, section **05 apksim Controls** drives the running apksim instance through its control channel (`--control 7400`):
+
+- **Input**: Back, Home, Recents, a D-pad, Tab, Delete, Enter.
+- **Display**: rotate left or right, and a night-mode toggle.
+- **Size**: phone, foldable, tablet and TV presets.
+- **Sensors**: shake, light 100 lux and proximity far.
+- **App**: screenshot (saved as `.apkshed-screenshot.png` next to the APK and opened in the editor) and clear app data.
+- **Snapshot**: save or restore the app's data under a name, stored in `.apkshed-snapshots/` next to the APK.
+- **Location**: set a latitude and longitude, or run a GPX route (the file is copied next to the APK as `.apkshed-route.gpx`).
+
+Stop apksim and click **Apply** after updating the plugin so the instance restarts with the control channel enabled.
+
 Notes:
 
 - **ADB Commands** targets the apksim device. The plugin resolves the target to the live adb serial for you.
