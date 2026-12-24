@@ -175,6 +175,26 @@ impl Panel {
             .filter(|path| !path.as_os_str().is_empty())
             .map(|path| path.to_string_lossy().into_owned())
             .unwrap_or(root);
+        let token = {
+            let output = project.run_process(
+                "sh",
+                &[
+                    "-c".into(),
+                    r#"f=/tmp/openidea-apksim-serve.token
+if [ ! -s "$f" ]; then
+  (head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n' > "$f") || exit 1
+  chmod 600 "$f"
+fi
+cat "$f""#
+                        .into(),
+                ],
+                None,
+            )?;
+            if output.status != Some(0) {
+                return Err("Could not create the apksim browser token".into());
+            }
+            output.stdout.trim().to_owned()
+        };
         let _ = project.run_process(
             "docker",
             &["rm".into(), "-f".into(), "openidea-apksim-serve".into()],
@@ -193,12 +213,16 @@ impl Panel {
                 "127.0.0.1:8080:8080".into(),
                 "-v".into(),
                 format!("{folder}:/apps:ro"),
+                "-v".into(),
+                "/tmp/openidea-apksim-serve.token:/token:ro".into(),
                 "--entrypoint".into(),
                 "apksim".into(),
                 "ghcr.io/aglose/apksim:latest".into(),
                 "serve".into(),
                 "--bind".into(),
                 "0.0.0.0".into(),
+                "--token".into(),
+                "/token".into(),
                 "--apps".into(),
                 "/apps".into(),
             ],
@@ -212,7 +236,7 @@ impl Panel {
             };
             return Err(format!("Could not open apksim in the browser\n{detail}").into());
         }
-        host::open_url("http://127.0.0.1:8080")?;
+        host::open_url(&format!("http://127.0.0.1:8080/?token={token}"))?;
         self.status = Some("Opened apksim in the browser".into());
         Ok(())
     }
@@ -1171,6 +1195,13 @@ mod tests {
                 stderr: String::new(),
             })
         });
+        mock.on_process("sh", |_, _| {
+            Ok(ProcessOutput {
+                status: Some(0),
+                stdout: "abc123\n".into(),
+                stderr: String::new(),
+            })
+        });
         let ctx = mock.invocation();
         let mut plugin = AndroidTools::default();
         plugin
@@ -1184,8 +1215,12 @@ mod tests {
         assert!(run.contains("--name openidea-apksim-serve"), "{run}");
         assert!(run.contains("-p 127.0.0.1:8080:8080"), "{run}");
         assert!(run.contains("-v /project/build:/apps:ro"), "{run}");
-        assert!(run.contains("serve --bind 0.0.0.0 --apps /apps"), "{run}");
-        assert_eq!(mock.opened_urls(), ["http://127.0.0.1:8080"]);
+        assert!(run.contains("--token /token"), "{run}");
+        assert!(
+            run.contains("serve --bind 0.0.0.0 --token /token --apps /apps"),
+            "{run}"
+        );
+        assert_eq!(mock.opened_urls(), ["http://127.0.0.1:8080/?token=abc123"]);
     }
 
     #[test]
