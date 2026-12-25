@@ -52,7 +52,7 @@ Notes:
 - Set `APKSIM_IMAGE` to pin the Docker image, for example `APKSIM_IMAGE=ghcr.io/aglose/apksim:0.105.0`.
 - apksim runs Android 17 (API 37) only, has no Google Play Services, and runs one process per app. Native libraries must match the host ABI: `arm64-v8a` on Apple Silicon, and `x86_64` or `arm64-v8a` in the Linux image. Use a real device for release verification.
 
-## 0.1.0 features
+## Features
 
 ### Emulator management
 
@@ -110,7 +110,7 @@ rustup component remove rust-src --toolchain nightly-2026-08-21
 rustup target add wasm32-wasip2
 cargo test --locked
 openidea-plugin build
-openidea-plugin check ubed.apkshed-0.1.0.oiplugin
+openidea-plugin check ubed.apkshed-0.1.8.oiplugin
 ```
 
 ## License

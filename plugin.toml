@@ -1,6 +1,6 @@
 id = "ubed.apkshed"
 name = "apkshed"
-version = "0.1.7"
+version = "0.1.8"
 description = "Android Tools for OpenIDEA. Run Android apps on devices, emulators, and apksim, manage virtual devices, inspect layouts, and run ADB commands."
 authors = ["ubed"]
 homepage = "https://github.com/panicDev/openidea-apkshed"
