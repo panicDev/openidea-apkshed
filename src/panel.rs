@@ -158,63 +158,6 @@ pub fn contents(
     );
     let layout_header = section_header("layout", "03", "Layout Inspector", &capture_button);
     let adb_header = section_header("adb", "04", "ADB Commands", "");
-    let controls_header = section_header("controls", "05", "apksim Controls", "");
-    let controls_content = if apksim_selected && panel.apksim.docker() {
-        let btn = |label: &str, value: &str| {
-            format!(
-                r#"<button type="button" data-action="apksim-control" data-value="{}">{}</button>"#,
-                escape(value),
-                escape(label)
-            )
-        };
-        format!(
-            r#"<div class="apksim-row control-row"><div class="apksim-row-text"><span class="apksim-row-label">Input</span></div><div class="control-buttons">{}{}{}</div></div>
-<div class="apksim-row control-row"><div class="apksim-row-text"><span class="apksim-row-label">Display</span></div><div class="control-buttons">{}{}{}</div></div>
-<div class="apksim-row control-row"><div class="apksim-row-text"><span class="apksim-row-label">Size</span></div><div class="control-buttons">{}{}{}{}</div></div>
-<div class="apksim-row control-row"><div class="apksim-row-text"><span class="apksim-row-label">D-pad</span></div><div class="control-buttons">{}{}{}{}{}</div></div>
-<div class="apksim-row control-row"><div class="apksim-row-text"><span class="apksim-row-label">Keys</span></div><div class="control-buttons">{}{}{}</div></div>
-<div class="apksim-row control-row"><div class="apksim-row-text"><span class="apksim-row-label">Sensors</span></div><div class="control-buttons">{}{}{}</div></div>
-<div class="apksim-row control-row"><div class="apksim-row-text"><span class="apksim-row-label">App</span></div><div class="control-buttons"><button type="button" data-action="apksim-screenshot">Screenshot</button><button type="button" data-action="apksim-clear-data">Clear data</button></div></div>
-<div class="apksim-row control-row"><div class="apksim-row-text"><span class="apksim-row-label">Snapshot</span></div><input id="apksim-snapshot" type="text" placeholder="name" maxlength="64" aria-label="Snapshot name"><div class="control-buttons"><button type="button" data-action="apksim-snapshot-save" data-inputs="apksim-snapshot">Save</button><button type="button" data-action="apksim-snapshot-restore" data-inputs="apksim-snapshot">Restore</button></div></div>
-<div class="apksim-row control-row"><div class="apksim-row-text"><span class="apksim-row-label">Location</span></div><input id="apksim-lat" type="text" placeholder="lat" inputmode="decimal" aria-label="Latitude"><input id="apksim-lon" type="text" placeholder="lon" inputmode="decimal" aria-label="Longitude"><button type="button" data-action="apksim-location" data-inputs="apksim-lat,apksim-lon">Set</button></div>
-<div class="apksim-row control-row"><div class="apksim-row-text"><span class="apksim-row-label">GPX route</span></div><input id="apksim-gpx" type="text" placeholder="/path/to/route.gpx" aria-label="GPX file"><button type="button" data-action="apksim-route" data-inputs="apksim-gpx">Run</button></div>"#,
-            btn("Back", "back"),
-            btn("Home", "key HOME"),
-            btn("Recents", "key APP_SWITCH"),
-            btn("Rotate left", "rotate left"),
-            btn("Rotate right", "rotate right"),
-            btn("Night", "appearance toggle"),
-            btn("Phone", "device phone"),
-            btn("Foldable", "device foldable"),
-            btn("Tablet", "device tablet"),
-            btn("TV", "device tv"),
-            btn("←", "key DPAD_LEFT"),
-            btn("↑", "key DPAD_UP"),
-            btn("↓", "key DPAD_DOWN"),
-            btn("→", "key DPAD_RIGHT"),
-            btn("OK", "key ENTER"),
-            btn("Tab", "key TAB"),
-            btn("Delete", "key DEL"),
-            btn("Enter", "key ENTER"),
-            btn("Shake", "sensor shake"),
-            btn("Light 100", "sensor light 100"),
-            btn("Proximity far", "sensor proximity far"),
-        )
-    } else {
-        String::new()
-    };
-    let controls_section = if controls_content.is_empty() {
-        String::new()
-    } else {
-        format!(
-            r#"<section aria-labelledby="controls-title">
-{controls_header}
-<div class="section-body"><div class="section-body-inner">
-<div id="controls-content" class="section-content">{controls_content}</div>
-</div></div>
-</section>"#
-        )
-    };
 
     let mut html = String::new();
     write!(
@@ -289,7 +232,6 @@ pub fn contents(
 </div>
 </div></div>
 </section>"#, layout_rows(layouts), command_rows(commands, device_disabled)).expect("write to String");
-    html.push_str(&controls_section);
 
     let (footer_state, footer_meta, footer_live) = if saved.device.is_empty() {
         ("no device".to_owned(), String::new(), false)

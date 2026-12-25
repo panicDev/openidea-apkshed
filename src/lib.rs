@@ -1212,8 +1212,8 @@ mod tests {
         assert!(html.contains("data-action=\"open-apksim-browser\""));
         assert!(html.contains("data-action=\"copy-apksim-url\""));
         assert!(html.contains("data-action=\"stop-apksim-serve\""));
-        assert!(html.contains("data-action=\"apksim-control\""));
         assert!(html.contains("/tmp/apks/app-debug.apk"));
+        assert!(!html.contains("apksim Controls"));
         assert!(!html.contains("Layout capture is not available"));
         assert!(html.contains("data-action=\"inspect-layout\""));
         assert!(!html.contains("data-action=\"inspect-layout\" disabled"));

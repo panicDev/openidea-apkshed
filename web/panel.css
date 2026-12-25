@@ -633,24 +633,6 @@ button.section-toggle {
   font-size: 11px;
 }
 
-.apksim-row.control-row {
-  flex-wrap: wrap;
-}
-
-.control-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 6px;
-}
-
-.apksim-row input[type="text"] {
-  min-width: 0;
-  flex: 1 1 70px;
-  padding: 2px 6px;
-  font-size: 11px;
-}
-
 @media (hover: hover) and (pointer: fine) {
   .apksim-row button[data-action="stop-apksim"]:hover:enabled {
     color: var(--panel-danger);
