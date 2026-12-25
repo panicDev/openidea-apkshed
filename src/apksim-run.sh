@@ -61,8 +61,8 @@ started=0
 if [ -z "$p" ]; then
 "$d" rm -f "$c" >/dev/null 2>&1||:
 "$d" run -d --rm --init --name "$c" -p 127.0.0.1::5600 \
-    -v "$(dirname "$apk"):/work" "$image" --control-bind 0.0.0.0 --control 7400 --adb 5600 \
-    "/work/$(basename "$apk")" >/dev/null || fail 'Could not start apksim Docker.'
+    -v "$(dirname "$apk"):/work" "$image" --control-bind 0.0.0.0 --adb 5600 \
+    "/work/$(basename "$apk")" >/dev/null || fail 'Could not start the apksim Docker image.'
 started=1
 attempt=0
 while [ "$attempt" -lt 60 ] && [ -z "$p" ]; do
