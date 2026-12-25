@@ -128,6 +128,7 @@ function updatePanel(html, completesAction = !captureRequest && !environmentRequ
   const capture = '[data-action="inspect-layout"]';
   panel.querySelector(capture).disabled = Boolean(captureRequest) || next.querySelector(capture).disabled;
   panel.querySelector("#adb-submit").disabled = next.querySelector("#adb-submit").disabled;
+  panel.querySelector('[data-action="open-logcat"]').disabled = next.querySelector('[data-action="open-logcat"]').disabled;
   for (const id of ["panel-status", "apksim-controls", "layout-history", "adb-history", "panel-footer"]) {
     const current = panel.querySelector("#" + id);
     const updated = next.querySelector("#" + id);

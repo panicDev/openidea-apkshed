@@ -10,6 +10,7 @@ mod emulator;
 mod gradle;
 mod history;
 mod layout;
+mod logcat;
 mod panel;
 mod setup;
 
@@ -608,6 +609,18 @@ impl Views for AndroidTools {
             "open-apksim-browser" => panel.open_apksim_browser(&project),
             "copy-apksim-url" => panel.copy_apksim_url(&project),
             "stop-apksim-serve" => panel.stop_apksim_serve(&project),
+            "open-logcat" => {
+                let serial = Settings::read(&project).device;
+                if serial.is_empty() {
+                    Err("Select an online Android device first".into())
+                } else {
+                    apksim::resolve(&project, &serial).and_then(|serial| {
+                        logcat::open(&serial)?;
+                        panel.status = Some("Opened logcat".into());
+                        Ok(())
+                    })
+                }
+            }
             "pick-apk" => panel.pick_apk(&project, &root),
             _ => match message.split_once('\n') {
                 Some(("inspect-layout", request)) => {
@@ -1036,6 +1049,80 @@ mod tests {
         assert!(!html.contains("data-action=\"inspect-layout\" disabled"));
         assert!(html.contains("Running on emulator-5554"));
         assert!(!html.contains("<option value=\"emulator-5554\""));
+        assert!(html.contains("data-action=\"open-logcat\""));
+        assert!(!html.contains("data-action=\"open-logcat\" disabled"));
+    }
+
+    #[test]
+    fn opens_a_logcat_tab_for_the_selected_device() {
+        use openidea_plugin::mock::MockHost;
+
+        let mock = MockHost::install().with_capabilities(&[
+            "project.read",
+            "project.write",
+            "process:adb",
+        ]);
+        mock.set_project_root(Some("/project"));
+        mock.add_file("settings.gradle", "");
+        mock.add_file(
+            ".gradle/openidea-android-tools.conf",
+            ":app\ndebug\nemulator-5554\n",
+        );
+        let ctx = mock.invocation();
+        let mut plugin = AndroidTools::default();
+        plugin.projects.insert(
+            "/project".into(),
+            Panel {
+                devices: vec![Device {
+                    serial: "emulator-5554".into(),
+                    state: "device".into(),
+                    name: "Pixel 8".into(),
+                }],
+                ..Default::default()
+            },
+        );
+        plugin
+            .handle(VIEW, ViewEvent::Message("open-logcat".into()), &ctx)
+            .unwrap();
+        let tabs = mock.log_tabs();
+        assert_eq!(tabs.len(), 1);
+        assert_eq!(tabs[0].key, "logcat-emulator-5554");
+        assert_eq!(tabs[0].title, "Logcat · emulator-5554");
+        assert_eq!(tabs[0].log.program, "adb");
+        assert_eq!(
+            tabs[0].log.args,
+            ["-s", "emulator-5554", "logcat", "-v", "threadtime"]
+        );
+        assert!(
+            mock.view_messages()
+                .iter()
+                .any(|(_, message)| message.contains("Opened logcat"))
+        );
+    }
+
+    #[test]
+    fn asks_for_a_device_before_opening_logcat() {
+        use openidea_plugin::mock::MockHost;
+
+        let mock = MockHost::install().with_capabilities(&[
+            "project.read",
+            "project.write",
+            "process:adb",
+        ]);
+        mock.set_project_root(Some("/project"));
+        mock.add_file("settings.gradle", "");
+        mock.add_file(".gradle/openidea-android-tools.conf", ":app\ndebug\n\n");
+        let ctx = mock.invocation();
+        let mut plugin = AndroidTools::default();
+        plugin
+            .handle(VIEW, ViewEvent::Message("open-logcat".into()), &ctx)
+            .unwrap();
+        assert!(mock.log_tabs().is_empty());
+        assert!(
+            mock.view_messages()
+                .iter()
+                .any(|(_, message)| message.contains("Select an online Android device first"))
+        );
     }
 
     #[test]

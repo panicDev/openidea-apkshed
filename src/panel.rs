@@ -158,6 +158,7 @@ pub fn contents(
     );
     let layout_header = section_header("layout", "03", "Layout Inspector", &capture_button);
     let adb_header = section_header("adb", "04", "ADB Commands", "");
+    let logcat_header = section_header("logcat", "05", "Logcat", "");
 
     let mut html = String::new();
     write!(
@@ -229,6 +230,14 @@ pub fn contents(
 </div>
 <h3 id="adb-history-title">Command history</h3>
 <div id="adb-history" class="history-scroll" role="region" aria-labelledby="adb-history-title" tabindex="0">{}</div>
+</div>
+</div></div>
+</section>
+<section aria-labelledby="logcat-title">
+{logcat_header}
+<div class="section-body"><div class="section-body-inner">
+<div id="logcat-content" class="section-content">
+<div class="apksim-row"><div class="apksim-row-text"><span class="apksim-row-label">Device log</span><span class="apksim-row-value">Logcat stream in an editor tab</span></div><button type="button" data-action="open-logcat"{device_disabled}>Open logcat</button></div>
 </div>
 </div></div>
 </section>"#, layout_rows(layouts), command_rows(commands, device_disabled)).expect("write to String");

@@ -70,13 +70,17 @@ Snapshots are saved in the project's `.gradle/openidea-android-layouts` director
 
 Run commands on the current device. Enter a subcommand such as `shell wm size` in **ADB Command**, then press Enter or click **Execute**. The result can be copied. Each project keeps the 50 most recent distinct commands, which you can rerun or delete.
 
+### Logcat
+
+Click **Logcat → Open logcat** to open a read-only editor tab that follows `adb logcat` on the selected device. The tab has Find, Clear, soft wrap and two toggles: **Crash buffer** (`-b crash`) and **Errors only** (`*:E`). Opening it again for the same device focuses the existing tab. Closing the tab stops the stream.
+
 ## Permissions
 
 | Permission | Purpose |
 | --- | --- |
 | `project.read` | Identify Gradle projects; read the JVM configuration, cache, and saved layout snapshots. |
 | `project.write` | Save devices, modules, variants, APK path, and history; write or export snapshots; refresh IDE run configurations. |
-| `process:adb` | List devices and run user-entered ADB commands; capture apksim layouts; capture screenshots and open a temporary local debug forward during JDWP layout inspection. |
+| `process:adb` | List devices and run user-entered ADB commands; stream the device log in a logcat tab; capture apksim layouts; capture screenshots and open a temporary local debug forward during JDWP layout inspection. |
 | `process:sh` | Run the project's Gradle wrapper, the Android CLI, and the apksim launcher script; manage emulators and clean up plugin history files. |
 | `process:docker` (optional) | Read the adb port of the apksim container and stop the container. Needed for Docker targets only. |
 | `clipboard` | Write the ADB result or the Android CLI install command when the user clicks copy. |
