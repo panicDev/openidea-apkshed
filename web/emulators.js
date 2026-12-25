@@ -93,6 +93,11 @@
     const focused = list.contains(document.activeElement) ? document.activeElement.dataset : null;
     const scroll = list.firstElementChild?.scrollTop ?? 0;
     const selected = find("#device")?.value;
+    const count = find("#emulator-count");
+    if (count) {
+      count.textContent = rows.length ? String(rows.length) : "";
+      count.hidden = !rows.length;
+    }
     if (!rows.length) {
       const empty = document.createElement("p");
       empty.textContent = "No emulators yet. Create one with New.";
@@ -105,6 +110,9 @@
     for (const avd of rows) {
       const li = document.createElement("li");
       li.dataset.state = avd.state;
+      const tile = document.createElement("span");
+      tile.className = "panel-tile";
+      tile.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"><rect x="3.5" y="2" width="9" height="12" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M6 11.5h4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
       const label = document.createElement("div");
       label.className = "emulator-record-label";
       const title = document.createElement("strong");
@@ -129,7 +137,7 @@
       } else {
         controls.append(action("Stop", "stop", avd.name, avd.state === "stopping"));
       }
-      li.append(label, controls);
+      li.append(tile, label, controls);
       records.append(li);
     }
     list.replaceChildren(records);

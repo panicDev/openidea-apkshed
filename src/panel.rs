@@ -5,13 +5,26 @@ use std::fmt::Write;
 const TRASH: &str = r#"<svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"><path d="M2.8 4.6h10.4M6 4.6V2.8h4v1.8M4.2 4.6l.5 8.3h6.6l.5-8.3M6.8 6.8v3.9m2.4-3.9v3.9" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>"#;
 const FILE: &str = r#"<svg class="file-icon" viewBox="0 0 16 18" width="16" height="18" fill="none" aria-hidden="true"><rect x="2.5" y="1.5" width="11" height="15" rx="2.5" stroke="currentColor"/><path d="M5.5 7h5m-5 3h5" stroke="currentColor" stroke-linecap="round"/></svg>"#;
 const DOWNLOAD: &str = r#"<svg class="download-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true"><path d="M8 2.5v9m-3.3-3.3L8 11.5l3.3-3.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>"#;
+const TERMINAL: &str = r#"<svg viewBox="0 0 16 16" width="12" height="12" fill="none" aria-hidden="true"><path d="M4.5 5 2 8l2.5 3M11.5 5 14 8l-2.5 3M9 3.5l-2 9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>"#;
 
-fn section_header(id: &str, number: &str, title: &str, action: &str) -> String {
+fn section_header(id: &str, title: &str, meta: &str, action: &str) -> String {
     format!(
         r#"<div class="section-header">
-  <h2 id="{id}-title"><button type="button" class="section-toggle" aria-expanded="true" aria-controls="{id}-content"><span class="section-num">{number}</span>{title}</button></h2>
+  <h2 id="{id}-title"><button type="button" class="section-toggle" aria-expanded="true" aria-controls="{id}-content">{title}</button></h2>{meta}
   {action}
 </div>"#
+    )
+}
+
+fn section_count(id: &str, count: usize) -> String {
+    let hidden = if count == 0 { " hidden" } else { "" };
+    let text = if count == 0 {
+        String::new()
+    } else {
+        count.to_string()
+    };
+    format!(
+        r#"<span class="section-meta"><span class="section-count" id="{id}"{hidden}>{text}</span></span>"#
     )
 }
 
@@ -96,10 +109,21 @@ pub fn contents(
     } else {
         ""
     };
+    let header_state_hidden = if online || (apksim_selected && panel.apksim.running.is_none()) {
+        ""
+    } else {
+        " hidden"
+    };
+    let header_state_live = if online { r#" data-state="live""# } else { "" };
+    let settings_meta = format!(
+        r#"<span class="section-meta"><span class="section-state" id="device-header-state"{header_state_live}{header_state_hidden}>{device_state}</span></span>"#
+    );
+    let layout_count = layouts.as_ref().map(|records| records.len()).unwrap_or(0);
+    let command_count = commands.as_ref().map(|records| records.len()).unwrap_or(0);
     let settings_header = section_header(
         "settings",
-        "01",
         "Device Configuration",
+        &settings_meta,
         r#"<button type="button" class="primary" data-action="refresh-config">Apply</button>"#,
     );
     let capture_button = format!(
@@ -126,7 +150,7 @@ pub fn contents(
                 ""
             };
             format!(
-                r#"<div class="apksim-row"><div class="apksim-row-text"><span class="apksim-row-label">apksim serve</span></div><button type="button" data-action="copy-apksim-url">Copy URL</button><button type="button" data-action="open-apksim-browser"{disabled}>Open in browser</button><button type="button" data-action="stop-apksim-serve">Stop serve</button></div>"#
+                r#"<div class="apksim-row"><div class="apksim-row-text"><span class="apksim-row-label">apksim serve</span></div><div class="apksim-row-actions"><button type="button" data-action="copy-apksim-url">Copy URL</button><button type="button" data-action="open-apksim-browser"{disabled}>Open in browser</button><button type="button" data-action="stop-apksim-serve">Stop serve</button></div></div>"#
             )
         } else {
             String::new()
@@ -152,13 +176,23 @@ pub fn contents(
     };
     let emulator_header = section_header(
         "emulator",
-        "02",
         "Emulator Management",
-        r#"<button type="button" class="primary" id="emulator-new" disabled>New</button>"#,
+        r#"<span class="section-meta"><span class="section-count" id="emulator-count" hidden></span></span>"#,
+        r#"<button type="button" id="emulator-new" disabled>New</button>"#,
     );
-    let layout_header = section_header("layout", "03", "Layout Inspector", &capture_button);
-    let adb_header = section_header("adb", "04", "ADB Commands", "");
-    let logcat_header = section_header("logcat", "05", "Logcat", "");
+    let layout_header = section_header(
+        "layout",
+        "Layout Inspector",
+        &section_count("layout-count", layout_count),
+        &capture_button,
+    );
+    let adb_header = section_header(
+        "adb",
+        "ADB Commands",
+        &section_count("adb-count", command_count),
+        "",
+    );
+    let logcat_header = section_header("logcat", "Logcat", "", "");
 
     let mut html = String::new();
     write!(
@@ -212,8 +246,7 @@ pub fn contents(
 {layout_header}
 <div class="section-body"><div class="section-body-inner">
 <div id="layout-content" class="section-content">
-<h3 id="layout-history-title">Layout history</h3>
-<div id="layout-history" class="history-scroll" role="region" aria-labelledby="layout-history-title" tabindex="0">{}</div>
+<div id="layout-history" class="history-scroll" role="region" aria-label="Layout history" tabindex="0">{}</div>
 </div>
 </div></div>
 </section>
@@ -228,8 +261,7 @@ pub fn contents(
   </div>
   <button type="button" class="primary" id="adb-submit" data-action="execute-adb"{device_disabled}>Run</button>
 </div>
-<h3 id="adb-history-title">Command history</h3>
-<div id="adb-history" class="history-scroll" role="region" aria-labelledby="adb-history-title" tabindex="0">{}</div>
+<div id="adb-history" class="history-scroll" role="region" aria-label="Command history" tabindex="0">{}</div>
 </div>
 </div></div>
 </section>
@@ -237,7 +269,7 @@ pub fn contents(
 {logcat_header}
 <div class="section-body"><div class="section-body-inner">
 <div id="logcat-content" class="section-content">
-<div class="apksim-row"><div class="apksim-row-text"><span class="apksim-row-label">Device log</span><span class="apksim-row-value">Logcat stream in an editor tab</span></div><button type="button" data-action="open-logcat"{device_disabled}>Open logcat</button></div>
+<div class="apksim-row"><div class="apksim-row-text"><span class="apksim-row-label">Device log</span><span class="apksim-row-value">Streams the device log in an editor tab</span></div><button type="button" data-action="open-logcat"{device_disabled}>{TERMINAL}Open logcat</button></div>
 </div>
 </div></div>
 </section>"#, layout_rows(layouts), command_rows(commands, device_disabled)).expect("write to String");
@@ -291,7 +323,7 @@ fn layout_rows(records: Result<Vec<history::Layout>, Error>) -> String {
         let name = escape(&record.name);
         let filename = escape(&record.filename());
         write!(html, r#"<li>
-  {FILE}
+  <span class="panel-tile">{FILE}</span>
   <div class="record-label"><span title="{filename}">{name}.oialayout</span><time data-time="{id}"></time></div>
   <div class="record-actions">
     <button type="button" data-action="open-layout" data-value="{id}">Open layout</button>
@@ -314,9 +346,9 @@ fn command_rows(records: Result<Vec<String>, Error>, device_disabled: &str) -> S
     for command in records {
         let command = escape(&command);
         write!(html, r#"<li>
-  <code class="record-label" title="adb {command}">adb {command}</code>
+  <code class="record-label" title="adb {command}">{command}</code>
   <div class="record-actions">
-    <button type="button" class="run-command" data-action="run-command" data-value="{command}"{device_disabled}>▶ Run</button>
+    <button type="button" class="run-command" data-action="run-command" data-value="{command}"{device_disabled}>Run</button>
     <button type="button" class="icon-button delete" data-action="delete-command" data-value="{command}" aria-label="Delete adb command record {command}" title="Delete command record">{TRASH}</button>
   </div>
 </li>"#).expect("write to String");

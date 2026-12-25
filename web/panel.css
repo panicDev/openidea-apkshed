@@ -1,34 +1,34 @@
 :root {
   --panel-surface: #0c141f;
   --panel-surface: oklch(0.19 0.025 255);
-  --panel-row: #151f2b;
-  --panel-row: oklch(0.235 0.028 255);
-  --panel-header: #151f2b;
-  --panel-header: oklch(0.235 0.028 255);
-  --panel-input: #0c141f;
-  --panel-input: oklch(0.19 0.025 255);
-  --panel-border: #606d7d;
-  --panel-border: oklch(0.53 0.03 255);
-  --panel-divider: #333d49;
-  --panel-divider: oklch(0.355 0.026 255);
-  --panel-hover: #232d3b;
-  --panel-hover: oklch(0.295 0.028 255);
-  --panel-text: #f2f5fb;
-  --panel-text: oklch(0.97 0.008 255);
-  --panel-muted: #afb8c4;
-  --panel-muted: oklch(0.78 0.02 255);
-  --panel-quiet: #8f99a6;
-  --panel-quiet: oklch(0.68 0.022 255);
+  --panel-row: #141e2b;
+  --panel-row: oklch(0.225 0.026 255);
+  --panel-header: #141e2b;
+  --panel-header: oklch(0.225 0.026 255);
+  --panel-input: #101a26;
+  --panel-input: oklch(0.205 0.024 255);
+  --panel-border: #4d5b6c;
+  --panel-border: oklch(0.46 0.028 255);
+  --panel-divider: #2b3644;
+  --panel-divider: oklch(0.305 0.024 255);
+  --panel-hover: #1e2937;
+  --panel-hover: oklch(0.27 0.028 255);
+  --panel-text: #eef2f9;
+  --panel-text: oklch(0.96 0.006 255);
+  --panel-muted: #a9b3c1;
+  --panel-muted: oklch(0.76 0.02 255);
+  --panel-quiet: #7f8b9b;
+  --panel-quiet: oklch(0.62 0.022 255);
   --panel-green: #63d99b;
   --panel-green: oklch(0.8 0.14 158);
-  --panel-green-text: #0a2015;
-  --panel-green-text: oklch(0.22 0.035 160);
-  --panel-green-border: #606d7d;
-  --panel-green-border: oklch(0.53 0.03 255);
+  --panel-green-text: #0b2317;
+  --panel-green-text: oklch(0.21 0.03 160);
+  --panel-green-border: #4d5b6c;
+  --panel-green-border: oklch(0.46 0.028 255);
   --panel-danger: #fd7273;
   --panel-danger: oklch(0.72 0.17 22);
-  --panel-danger-surface: #232d3b;
-  --panel-danger-surface: oklch(0.295 0.028 255);
+  --panel-danger-surface: #1e2937;
+  --panel-danger-surface: oklch(0.27 0.028 255);
   --panel-warn: #e8be62;
   --panel-warn: oklch(0.82 0.12 85);
   --panel-ring: #b9d4f1;
@@ -41,41 +41,41 @@
   --panel-backdrop: oklch(0.08 0.02 255 / 0.6);
   --panel-font-ui: var(--openidea-font-ui, "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif);
   --panel-font-mono: var(--openidea-font-mono, "JetBrains Mono", ui-monospace, Menlo, monospace);
-  --panel-inset: clamp(10px, 4vw, 19px);
+  --panel-inset: clamp(12px, 3.4vw, 16px);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 :root[data-theme="light"] {
-  --panel-surface: #f8fafd;
-  --panel-surface: oklch(0.985 0.004 255);
-  --panel-row: #fdfeff;
-  --panel-row: oklch(0.996 0.002 255);
-  --panel-header: #fdfeff;
-  --panel-header: oklch(0.996 0.002 255);
-  --panel-input: #f8fafd;
-  --panel-input: oklch(0.985 0.004 255);
-  --panel-border: #7f8a98;
-  --panel-border: oklch(0.63 0.025 255);
-  --panel-divider: #cfd5dc;
-  --panel-divider: oklch(0.87 0.012 255);
+  --panel-surface: #f7f9fc;
+  --panel-surface: oklch(0.98 0.004 255);
+  --panel-row: #ffffff;
+  --panel-row: oklch(1 0 0);
+  --panel-header: #ffffff;
+  --panel-header: oklch(1 0 0);
+  --panel-input: #ffffff;
+  --panel-input: oklch(1 0 0);
+  --panel-border: #93a0af;
+  --panel-border: oklch(0.69 0.022 255);
+  --panel-divider: #d9dfe7;
+  --panel-divider: oklch(0.89 0.01 255);
   --panel-hover: #eef2f7;
-  --panel-hover: oklch(0.96 0.008 255);
-  --panel-text: #151e29;
-  --panel-text: oklch(0.23 0.025 255);
-  --panel-muted: #505c6c;
+  --panel-hover: oklch(0.955 0.008 255);
+  --panel-text: #131c27;
+  --panel-text: oklch(0.22 0.025 255);
+  --panel-muted: #4f5b6a;
   --panel-muted: oklch(0.47 0.03 255);
-  --panel-quiet: #64707f;
-  --panel-quiet: oklch(0.54 0.028 255);
-  --panel-green: #007d45;
-  --panel-green: oklch(0.51 0.14 158);
-  --panel-green-text: #f5fcf7;
+  --panel-quiet: #6b7684;
+  --panel-quiet: oklch(0.56 0.026 255);
+  --panel-green: #0b7a48;
+  --panel-green: oklch(0.51 0.13 158);
+  --panel-green-text: #f4fbf7;
   --panel-green-text: oklch(0.985 0.01 158);
-  --panel-green-border: #7f8a98;
-  --panel-green-border: oklch(0.63 0.025 255);
+  --panel-green-border: #93a0af;
+  --panel-green-border: oklch(0.69 0.022 255);
   --panel-danger: #ba1d27;
   --panel-danger: oklch(0.51 0.19 25);
   --panel-danger-surface: #eef2f7;
-  --panel-danger-surface: oklch(0.96 0.008 255);
+  --panel-danger-surface: oklch(0.955 0.008 255);
   --panel-warn: #9a5b00;
   --panel-warn: oklch(0.53 0.13 70);
   --panel-ring: #2a3c4f;
@@ -103,7 +103,7 @@ body {
   top: 0;
   z-index: 2;
   box-sizing: border-box;
-  min-height: var(--openidea-corner-inset-height, 34px);
+  min-height: max(var(--openidea-corner-inset-height, 36px), 36px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -118,12 +118,12 @@ body {
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
 }
 
 .panel-mark {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   flex: none;
   display: grid;
   place-items: center;
@@ -136,8 +136,8 @@ body {
 
 .panel-sub {
   overflow: hidden;
-  color: var(--panel-muted);
-  font-size: 10.5px;
+  color: var(--panel-quiet);
+  font-size: 11px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -148,6 +148,7 @@ body {
   color: var(--panel-text);
   font-size: 12.5px;
   font-weight: 650;
+  letter-spacing: -0.005em;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -157,8 +158,8 @@ body {
   width: 24px;
   height: 24px;
   place-items: center;
-  border-radius: 4px;
-  color: var(--panel-muted);
+  border-radius: 5px;
+  color: var(--panel-quiet);
   cursor: pointer;
   list-style: none;
   transition: color 120ms var(--ease-out), background-color 120ms var(--ease-out), transform 120ms var(--ease-out);
@@ -185,18 +186,19 @@ body {
 .settings-menu {
   position: absolute;
   z-index: 1;
-  top: var(--openidea-corner-inset-height, 34px);
+  top: max(var(--openidea-corner-inset-height, 36px), 36px);
   right: var(--panel-inset);
   display: grid;
   padding: 4px;
-  border: 1px solid var(--panel-border);
-  border-radius: 6px;
+  border: 1px solid var(--panel-divider);
+  border-radius: 8px;
   background: var(--panel-header);
   box-shadow: var(--panel-menu-shadow);
 }
 
 .settings-menu button {
   justify-content: start;
+  min-height: 26px;
   border: 0;
   background: transparent;
 }
@@ -206,7 +208,7 @@ body {
 }
 
 #android-tools-content > section {
-  padding: 16px var(--panel-inset);
+  padding: 13px var(--panel-inset) 14px;
 }
 
 #android-tools-content > section + section,
@@ -214,18 +216,23 @@ body {
   border-top: 1px solid var(--panel-divider);
 }
 
+#panel-status + section {
+  border-top: 0;
+}
+
 h2, h3 {
   margin: 0;
 }
 
 h2 {
-  font-size: 13px;
-  font-weight: 650;
+  font-size: 12.5px;
+  font-weight: 620;
+  letter-spacing: -0.005em;
 }
 
 h3, label {
   color: var(--panel-muted);
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 550;
 }
 
@@ -240,7 +247,7 @@ h3 {
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--panel-divider);
-  border-radius: 8px;
+  border-radius: 10px;
   color: var(--panel-text);
   background: var(--panel-surface);
   box-shadow: var(--panel-shadow);
@@ -281,7 +288,6 @@ h3 {
 
 .environment-heading.ready::before {
   background: var(--panel-green);
-  box-shadow: 0 0 8px var(--panel-green);
 }
 
 .environment-details {
@@ -293,7 +299,7 @@ h3 {
 .environment-install {
   margin-top: 12px;
   border: 1px solid var(--panel-divider);
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--panel-row);
 }
 
@@ -306,23 +312,21 @@ h3 {
 
 .environment-install-header {
   flex-wrap: wrap;
-  padding: 8px 12px;
+  padding: 8px 10px;
 }
 
 .environment-install-header h3 {
   margin: 0;
   color: var(--panel-muted);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
 }
 
 .environment-platform {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px;
-  padding: 8px 12px 12px;
+  padding: 8px 10px 10px;
   border-top: 1px solid var(--panel-divider);
 }
 
@@ -337,9 +341,9 @@ h3 {
 
 #android-install-command {
   margin: 0;
-  padding: 8px 12px;
+  padding: 8px 10px;
   border-top: 1px solid var(--panel-divider);
-  border-radius: 0 0 6px 6px;
+  border-radius: 0 0 8px 8px;
   background: var(--panel-surface);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -375,8 +379,9 @@ h3 {
 }
 
 .section-header {
-  justify-content: space-between;
-  min-height: 33px;
+  justify-content: flex-start;
+  min-height: 26px;
+  margin-bottom: 10px;
 }
 
 .record-actions {
@@ -387,9 +392,55 @@ h3 {
   margin: 0;
 }
 
+.section-header .section-toggle {
+  margin-inline-start: -2px;
+}
+
+.section-meta {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--panel-muted);
+  font-size: 11px;
+}
+
+.section-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.section-state::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--panel-quiet);
+}
+
+.section-state[data-state="live"]::before {
+  background: var(--panel-green);
+}
+
+.section-count {
+  min-width: 18px;
+  padding: 1px 7px;
+  border: 1px solid var(--panel-divider);
+  border-radius: 999px;
+  background: var(--panel-row);
+  color: var(--panel-quiet);
+  font-family: var(--panel-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  text-align: center;
+}
+
 #android-form, .module-variant-row > div {
   display: grid;
-  gap: 8px;
+  gap: 5px;
   min-width: 0;
 }
 
@@ -397,12 +448,12 @@ h3 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  margin-top: 8px;
+  margin-top: 9px;
 }
 
 select, button, .command-input {
   box-sizing: border-box;
-  min-height: 33px;
+  min-height: 30px;
   min-width: 0;
   color: var(--panel-text);
   border: 1px solid var(--panel-border);
@@ -420,9 +471,9 @@ select, button, .command-input {
   content: "";
   position: absolute;
   top: 50%;
-  right: 11px;
-  width: 6px;
-  height: 6px;
+  right: 10px;
+  width: 5px;
+  height: 5px;
   border-right: 1.5px solid var(--panel-quiet);
   border-bottom: 1.5px solid var(--panel-quiet);
   transform: translateY(-70%) rotate(45deg);
@@ -431,9 +482,12 @@ select, button, .command-input {
 
 select {
   width: 100%;
+  min-height: 31px;
   appearance: none;
-  padding: 3px 26px 3px 10px;
+  padding: 3px 26px 3px 9px;
+  border-color: var(--panel-divider);
   overflow: hidden;
+  font-size: 12px;
   text-overflow: ellipsis;
 }
 
@@ -475,8 +529,10 @@ button {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  padding: 3px 10px;
-  font-size: 12px;
+  min-height: 26px;
+  padding: 3px 9px;
+  border-color: var(--panel-border);
+  font-size: 11.5px;
   font-weight: 560;
   cursor: pointer;
   white-space: nowrap;
@@ -511,6 +567,7 @@ button.section-toggle {
   border: 0;
   background: transparent;
   font: inherit;
+  font-weight: 620;
 }
 
 .section-toggle::before {
@@ -527,16 +584,8 @@ button.section-toggle {
   transform: translateY(-2px) rotate(45deg);
 }
 
-.section-num {
-  margin-inline-end: 7px;
-  color: var(--panel-quiet);
-  font-family: var(--panel-font-mono);
-  font-size: 10px;
-  font-weight: 500;
-}
-
 .section-content {
-  margin-top: 8px;
+  margin-top: 0;
 }
 
 .section-body {
@@ -568,39 +617,58 @@ button.section-toggle {
 }
 
 .apksim-controls {
+  display: grid;
+  gap: 8px;
   margin-top: 8px;
-  overflow: hidden;
-  border: 1px solid var(--panel-divider);
-  border-radius: 7px;
-  background: var(--panel-row);
 }
 
 .apksim-row, .apksim-notice {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-}
-
-.apksim-row + .apksim-row, .apksim-notice + .apksim-row {
-  border-top: 1px solid var(--panel-divider);
+  gap: 9px;
+  padding: 8px 9px;
+  border: 1px solid var(--panel-divider);
+  border-radius: 8px;
+  background: var(--panel-row);
 }
 
 .apksim-row {
   justify-content: space-between;
   min-height: 46px;
+  transition: background-color 150ms var(--ease-out);
+}
+
+.apksim-row-actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 5px;
+  margin-inline-start: auto;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .apksim-row:hover {
+    background: var(--panel-hover);
+  }
+}
+
+.section-content > .apksim-row:first-child {
+  margin-top: 0;
 }
 
 .apksim-row-text {
   display: grid;
+  flex: 1 1 0;
   gap: 2px;
   min-width: 0;
 }
 
 .apksim-row-label {
-  color: var(--panel-quiet);
+  color: var(--panel-muted);
   font-size: 11px;
   font-weight: 550;
+  white-space: nowrap;
 }
 
 .apksim-row-value {
@@ -613,6 +681,7 @@ button.section-toggle {
 
 .apksim-path {
   font-family: var(--panel-font-mono);
+  font-size: 11px;
 }
 
 .apksim-row[data-state="running"] .apksim-row-value::before {
@@ -620,14 +689,14 @@ button.section-toggle {
   display: inline-block;
   width: 6px;
   height: 6px;
-  margin-inline-end: 6px;
+  margin-inline-end: 5px;
   vertical-align: 1px;
   border-radius: 50%;
   background: var(--panel-green);
 }
 
 .apksim-row button {
-  min-height: 26px;
+  min-height: 24px;
   flex: none;
   padding: 2px 8px;
   font-size: 11px;
@@ -664,21 +733,26 @@ button.section-toggle {
 button.primary {
   background: var(--panel-green);
   color: var(--panel-green-text);
-  border-color: var(--panel-green);
-  font-weight: 650;
+  border-color: transparent;
+  font-weight: 620;
 }
 
-.section-header > button.primary,
-#adb-entry > button.primary {
-  min-height: 26px;
+.section-header > button.primary {
+  min-height: 24px;
   padding: 2px 8px;
+  font-size: 11px;
   align-self: center;
+}
+
+#adb-entry > button.primary {
+  min-height: 31px;
+  padding: 3px 10px;
 }
 
 @media (hover: hover) and (pointer: fine) {
   button.primary:hover:enabled {
     background: var(--panel-green);
-    filter: brightness(1.1);
+    filter: brightness(1.08);
   }
 }
 
@@ -718,7 +792,10 @@ button.primary[aria-busy="true"]::before {
     animation: none;
   }
 
-  button {
+  button,
+  .apksim-row,
+  .history > li,
+  .emulator-records li {
     transition: none;
   }
 
@@ -742,44 +819,71 @@ button.primary[aria-busy="true"]::before {
 p {
   margin: 0;
   color: var(--panel-muted);
+  font-size: 11.5px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
 #panel-status {
-  position: fixed;
-  inset-inline: var(--panel-inset);
-  bottom: 12px;
-  z-index: 4;
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
   margin: 0;
-  padding: 8px 12px;
-  border: 1px solid var(--panel-border);
-  border-radius: 7px;
-  background: var(--panel-header);
-  box-shadow: var(--panel-menu-shadow);
+  padding: 8px var(--panel-inset);
+  border-top: 1px solid var(--panel-divider);
+  border-bottom: 1px solid var(--panel-divider);
+  color: var(--panel-muted);
   font-size: 11.5px;
   line-height: 1.45;
 }
 
+#panel-status[hidden] {
+  display: none;
+}
+
+#panel-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: none;
+  align-self: center;
+  border-radius: 50%;
+  background: var(--panel-green);
+}
+
+.panel-tile {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--panel-divider);
+  border-radius: 6px;
+  background: var(--panel-input);
+  color: var(--panel-muted);
+}
+
 #layout-history {
-  --history-row-height: 50px;
+  --history-row-height: 46px;
 }
 
 #adb-history {
-  --history-row-height: 37px;
+  --history-row-height: 32px;
+  margin-top: 10px;
 }
 
 .history-scroll {
   height: calc(var(--history-row-height) * 3.5);
+  padding: 4px;
   overflow-x: hidden;
   overflow-y: auto;
   border: 1px solid var(--panel-divider);
-  border-radius: 7px;
-  background: var(--panel-row);
+  border-radius: 8px;
+  background: transparent;
 }
 
 .history-scroll > p {
-  padding: 8px;
+  padding: 6px 4px;
 }
 
 .history {
@@ -793,17 +897,21 @@ p {
   height: var(--history-row-height);
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 5px 8px;
+  gap: 9px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: background-color 150ms var(--ease-out);
 }
 
-.history > li + li {
-  border-top: 1px solid var(--panel-divider);
+@media (hover: hover) and (pointer: fine) {
+  .history > li:hover {
+    background: var(--panel-hover);
+  }
 }
 
 .file-icon {
   flex: none;
-  color: var(--panel-green-border);
+  color: var(--panel-muted);
 }
 
 .download-icon {
@@ -818,7 +926,7 @@ p {
 
 div.record-label {
   display: grid;
-  gap: 3px;
+  gap: 2px;
 }
 
 .record-label > span, code.record-label {
@@ -834,18 +942,47 @@ div.record-label {
 }
 
 .record-actions button {
-  min-height: 26px;
+  min-height: 24px;
   padding: 2px clamp(4px, 1.5vw, 8px);
   font-size: 11px;
+  border-color: transparent;
   background: transparent;
+  color: var(--panel-muted);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .record-actions button:hover:enabled {
+    color: var(--panel-text);
+    background: var(--panel-hover);
+  }
 }
 
 button.icon-button {
-  width: 26px;
-  min-height: 26px;
+  width: 24px;
+  min-height: 24px;
   flex: none;
   padding: 0;
+  border-color: transparent;
+  background: transparent;
   color: var(--panel-quiet);
+}
+
+.history > li .icon-button.delete {
+  opacity: 0;
+  transition: opacity 120ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .history > li:hover .icon-button.delete,
+  .history > li:focus-within .icon-button.delete {
+    opacity: 1;
+  }
+}
+
+@media (hover: none) {
+  .history > li .icon-button.delete {
+    opacity: 1;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -858,7 +995,7 @@ button.icon-button {
 #adb-entry {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
+  gap: 7px;
 }
 
 .command-field {
@@ -867,10 +1004,12 @@ button.icon-button {
 }
 
 .command-input {
+  min-height: 31px;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 10px;
+  gap: 7px;
+  padding: 0 9px;
+  border-color: var(--panel-divider);
 }
 
 .command-list {
@@ -884,8 +1023,8 @@ button.icon-button {
   padding: 4px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border: 1px solid var(--panel-border);
-  border-radius: 6px;
+  border: 1px solid var(--panel-divider);
+  border-radius: 8px;
   background: var(--panel-row);
   box-shadow: var(--panel-menu-shadow);
   list-style: none;
@@ -894,7 +1033,7 @@ button.icon-button {
 .command-option {
   padding: 5px 8px;
   overflow: hidden;
-  border-radius: 4px;
+  border-radius: 5px;
   color: var(--panel-text);
   font-family: var(--panel-font-mono);
   font-size: 11px;
@@ -916,11 +1055,14 @@ button.icon-button {
 }
 
 .command-input span {
-  padding-right: 8px;
+  padding-right: 7px;
   border-right: 1px solid var(--panel-divider);
+  color: var(--panel-quiet);
+  font-family: var(--panel-font-mono);
+  font-size: 11px;
 }
 
-.command-input span, button.run-command {
+button.run-command {
   color: var(--panel-green);
 }
 
@@ -934,7 +1076,7 @@ code, pre, .command-input {
   padding: 0;
   border: 0;
   outline: none;
-  color: inherit;
+  color: var(--panel-text);
   background: transparent;
   font: inherit;
 }
@@ -948,7 +1090,7 @@ code, pre, .command-input {
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--panel-divider);
-  border-radius: 8px;
+  border-radius: 10px;
   color: var(--panel-text);
   background: var(--panel-surface);
   box-shadow: var(--panel-shadow);
@@ -979,8 +1121,8 @@ code, pre, .command-input {
 
 .result-header h2 {
   margin: 0;
-  font-size: 12px;
-  font-weight: 650;
+  font-size: 12.5px;
+  font-weight: 620;
 }
 
 .result-header .icon-button {
@@ -1006,7 +1148,7 @@ code, pre, .command-input {
 .result-meta {
   flex-wrap: wrap;
   color: var(--panel-muted);
-  font-size: 10.5px;
+  font-size: 11px;
 }
 
 .result-meta span {
@@ -1068,11 +1210,11 @@ code, pre, .command-input {
   justify-content: space-between;
   gap: 8px;
   min-height: 30px;
-  padding: 0 var(--panel-inset);
+  padding: 8px var(--panel-inset);
   border-top: 1px solid var(--panel-divider);
   background: var(--panel-header);
   color: var(--panel-muted);
-  font-size: 10.5px;
+  font-size: 11px;
 }
 
 .footer-state {
@@ -1097,14 +1239,13 @@ code, pre, .command-input {
 
 .footer-state.live::before {
   background: var(--panel-green);
-  box-shadow: 0 0 8px var(--panel-green);
 }
 
 .footer-meta {
   overflow: hidden;
   color: var(--panel-quiet);
   font-family: var(--panel-font-mono);
-  font-size: 10px;
+  font-size: 11px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
